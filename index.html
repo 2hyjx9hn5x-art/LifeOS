@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Life OS V9.0 - 莫兰迪紫韵版 (Mobile)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================
+           V9.0 视觉系统 - 莫兰迪·紫韵定制版
+           ============================ */
+        :root {
+            --bg-color-light: #eae1e6; /* [cite: 2] */
+            --bg-gradient: linear-gradient(135deg, #fcfafa 0%, #eae1e6 100%); /* [cite: 3] */
+            --primary-color: #856f86;  /* 深紫灰 [cite: 4] */
+            --accent-color: #af98b4;   /* 烟熏紫 [cite: 5] */
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(133, 111, 134, 0.15); /* [cite: 6] */
+            --text-main: #5e525e;      /* [cite: 7] */
+            --text-sub: #9e949e;       /* [cite: 8] */
+            --accent-soft: rgba(175, 152, 180, 0.15); /* [cite: 9] */
+            --p1-color: #b57b82;       /* [cite: 10] */
+            --p2-color: #cfa87a;       /* [cite: 11] */
+            --p3-color: #8ea0b3;       /* [cite: 12] */
+            --p0-color: #dcd6da;       /* [cite: 13] */
+            --success-color: #94a89a;  /* [cite: 14] */
+            --danger-bg: rgba(181, 123, 130, 0.1);
+            --radius: 16px;
+            --shadow-soft: 0 10px 40px rgba(133, 111, 134, 0.08); /* [cite: 16] */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-gradient); /* [cite: 18] */
+            color: var(--text-main); 
+            height: 100vh; 
+            padding: 24px; 
+            overflow: hidden; 
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dcd0dc; border-radius: 3px; }
+        
+        /* 布局框架 */
+        .container { 
+            max-width: 1800px; /* [cite: 24] */
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 360px 1fr;
+            gap: 30px; 
+            height: 100%;
+        }
+        
+        .panel { 
+            background: var(--glass-bg); /* [cite: 26] */
+            border-radius: var(--radius); 
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255,255,255,0.6); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+
+        /* 左侧 Sidebar */
+        .sidebar { background: rgba(255, 255, 255, 0.9); border: none; }
+        .sidebar-header { padding: 30px; border-bottom: 1px solid var(--border-color); }
+        .app-title { font-size: 22px; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
+        .user-motto { font-size: 12px; color: var(--text-sub); margin-top: 8px; font-family: serif; font-style: italic; }
+
+        .category-list { flex: 1; overflow-y: auto; padding: 25px; }
+        .category-block { margin-bottom: 30px; }
+        .category-header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            font-size: 12px; font-weight: 600; color: var(--accent-color); 
+            letter-spacing: 1px; margin-bottom: 12px; padding-bottom: 6px; 
+            border-bottom: 1px solid var(--border-color); opacity: 0.8;
+        }
+        .cat-actions i { cursor: pointer; margin-left: 10px; transition:0.3s; opacity: 0.5; color: var(--primary-color); } 
+        
+        /* 目标卡片 */
+        .goal-card { 
+            background: #fff; border: 1px solid transparent; border-radius: 12px; 
+            padding: 14px 18px; margin-bottom: 12px; cursor: pointer; 
+            transition: all 0.3s; position: relative;
+            box-shadow: 0 2px 8px rgba(133, 111, 134, 0.05); /* [cite: 40] */
+        }
+        .goal-card::before {
+            content: ''; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+            width: 4px; height: 4px; border-radius: 50%; background: var(--accent-color);
+        }
+        .goal-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(133, 111, 134, 0.1); }
+        .goal-card .title { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text-main); display: flex; justify-content: space-between; }
+        .goal-card .progress-bg { height: 3px; background: #f0edf0; border-radius: 2px; overflow: hidden; margin-left: 5px; }
+        .goal-card .progress-fill { height: 100%; background: var(--accent-color); width: 0%; border-radius: 2px; transition: width 0.6s; }
+        .goal-delete-btn { display: none; color: var(--p1-color); font-size: 12px; opacity: 0.7; }
+        .goal-card:hover .goal-delete-btn { display: block; }
+        
+        .add-btn-dashed { 
+            width: 100%; border: 1px dashed #dcd0dc; background: transparent; 
+            padding: 10px; color: var(--text-sub); border-radius: 10px; cursor: pointer; 
+            font-size: 13px; transition: 0.3s;
+        }
+
+        /* 右侧主区域 */
+        .main-header { 
+            padding: 25px 35px; display: flex; justify-content: space-between; 
+            align-items: center; border-bottom: 1px solid rgba(133, 111, 134, 0.05); 
+            background: rgba(255,255,255,0.5);
+        }
+        .curr-month { font-size: 42px; font-weight: 300; color: var(--primary-color); line-height: 0.9; letter-spacing: -1px; }
+        .curr-year { font-size: 14px; color: var(--accent-color); margin-left: 5px; letter-spacing: 2px; }
+        
+        .icon-btn { 
+            width: 42px; height: 42px; border-radius: 12px; background: #fff; 
+            border: 1px solid #f0edf0; display: flex; justify-content: center; 
+            align-items: center; cursor: pointer; color: var(--primary-color);
+            position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .badge { 
+            position: absolute; top: -5px; right: -5px; background: var(--p1-color); 
+            color: #fff; font-size: 10px; padding: 3px 6px; border-radius: 10px; 
+            border: 2px solid #fff;
+        }
+
+        .calendar-body { flex: 1; padding: 30px 35px; overflow-y: auto; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
+        .day-cell { 
+            background: rgba(255,255,255,0.7); border-radius: 14px; min-height: 130px; 
+            padding: 12px; border: 1px solid transparent; cursor: pointer; 
+            display: flex; flex-direction: column; transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(133, 111, 134, 0.03); 
+        }
+        .day-cell.today { background: #fff; border: 1px solid var(--accent-color); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .day-num { font-size: 16px; font-weight: 500; color: #dcd0dc; margin-bottom: 10px; text-align: right; }
+        .day-cell.today .day-num { color: var(--accent-color); font-weight: 700; }
+
+        .task-dot { 
+            font-size: 11px; margin-bottom: 5px; padding: 4px 8px; border-radius: 6px;
+            background: rgba(255, 255, 255, 0.6); color: var(--text-main); display: flex; 
+            align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .dot-priority { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; opacity: 0.8; }
+        .p1 { background: var(--p1-color); } 
+        .p2 { background: var(--p2-color); } 
+        .p3 { background: var(--p3-color); } 
+        .p0 { background: var(--p0-color); }
+        .task-dot.done { text-decoration: line-through; opacity: 0.5; color: #aaa; }
+
+        /* 弹窗通用 */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(133, 111, 134, 0.15); backdrop-filter: blur(10px); 
+            z-index: 1000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .day-modal-window { 
+            width: 1000px; height: 90vh; background: #fff; border-radius: 20px; 
+            display: flex; overflow: hidden; box-shadow: 0 30px 80px rgba(133, 111, 134, 0.15);
+        }
+        .modal-sidebar { width: 280px; background: #fdfafc; padding: 25px; border-right: 1px solid var(--border-color); overflow-y: auto; }
+        
+        .goal-selector { 
+            padding: 12px 15px; background: #fff; border-radius: 10px; margin-bottom: 8px; 
+            cursor: pointer; font-size: 13px; color: var(--text-main); transition: 0.2s;
+        }
+        .goal-selector.selected { border: 1px solid var(--accent-color); background: var(--accent-soft); color: var(--primary-color); font-weight: 600; }
+
+        .auto-zone-list { flex: 1; overflow-y: auto; padding-right: 15px; margin-bottom: 20px; }
+        .zone-header { font-size: 13px; font-weight: 600; color: var(--primary-color); background: rgba(133, 111, 134, 0.04); padding: 8px 12px; border-radius: 8px; margin: 20px 0 10px 0; }
+        
+        .task-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f9f6f9; }
+        .check-circle { width: 20px; height: 20px; border: 2px solid #dcd0dc; border-radius: 50%; margin-right: 15px; cursor: pointer; position: relative; }
+        .check-circle.checked { background: var(--success-color); border-color: var(--success-color); }
+        .check-circle.checked::after { content: '✓'; color: #fff; position: absolute; left: 4px; top: -1px; font-size: 12px; }
+        .task-meta { font-size: 11px; color: #bab0ba; display: flex; gap: 8px; margin-top: 4px; }
+        .ddl-alert { color: var(--p1-color); background: var(--danger-bg); padding: 1px 6px; border-radius: 4px; }
+
+        .input-wrapper-v8 { 
+            background: #fff; border: 1px solid #f0edf0; border-radius: 14px; 
+            padding: 12px; box-shadow: 0 10px 30px rgba(133, 111, 134, 0.08); 
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .input-top-row { display: flex; align-items: center; justify-content: space-between; height: 32px; }
+        .priority-select { border: none; background: transparent; color: var(--text-sub); font-size: 13px; text-align: right; }
+        .input-main-row { display: flex; align-items: center; gap: 10px; }
+        .tool-btn { width: 34px; height: 34px; border-radius: 8px; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #bab0ba; }
+        .tool-btn.active-red { background: var(--danger-bg); color: var(--p1-color); }
+        .main-input { flex: 1; border: none; background: transparent; font-size: 15px; color: var(--text-main); }
+        .send-btn { width: 38px; height: 38px; background: var(--primary-color); color: #fff; border-radius: 10px; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        #dayTaskDDL { display: none; border: 1px solid #ddd; padding: 4px; border-radius: 4px; font-size: 12px; margin-left: 5px; }
+        #dayTaskDDL.show { display: block; }
+
+        /* 目标详情弹窗 */
+        .goal-modal-window { width: 900px; height: 85vh; background: #fff; border-radius: 20px; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(133, 111, 134, 0.2); }
+        .modal-header { padding: 25px 35px; border-bottom: 1px solid #f0edf0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 20px; font-weight: 700; color: var(--primary-color); }
+        .goal-content-grid { display: grid; grid-template-columns: 1fr 360px; height: 100%; overflow: hidden; }
+        .goal-task-list-area { padding: 30px; overflow-y: auto; border-right: 1px solid #f0edf0; }
+        .goal-sidebar-area { background: #fdfafc; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+
+        /* 批量生成器 */
+        .batch-card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #f0edf0; }
+        .batch-tabs { display: flex; margin-bottom: 18px; border-bottom: 1px solid #f0edf0; }
+        .batch-tab { flex: 1; text-align: center; padding: 10px; font-size: 13px; cursor: pointer; color: #bab0ba; border-bottom: 2px solid transparent; }
+        .batch-tab.active { color: var(--accent-color); border-bottom-color: var(--accent-color); font-weight: 600; }
+        .week-selector { display: flex; gap: 8px; justify-content: space-between; }
+        .week-btn { width: 34px; height: 34px; border: 1px solid #f0edf0; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; cursor: pointer; background: #fff; color: #bab0ba; }
+        .week-btn.active { background: var(--accent-color); color: #fff; }
+
+        /* 自定义 Alert/Dialog */
+        .custom-dialog-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.6); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .custom-dialog { background: #fff; padding: 30px; border-radius: 16px; width: 340px; box-shadow: 0 20px 60px rgba(133, 111, 134, 0.15); border: 1px solid #f0edf0; }
+        .dialog-title { font-weight: 700; margin-bottom: 20px; color: var(--primary-color); font-size: 16px; }
+        .dialog-input { width: 100%; padding: 12px; border: 1px solid #f0edf0; background: #fdfafc; border-radius: 8px; margin-bottom: 25px; font-size: 14px; outline: none; }
+        .dialog-btns { display: flex; justify-content: flex-end; gap: 12px; }
+        .dialog-btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; }
+        .btn-confirm { background: var(--primary-color); color: #fff; }
+        .btn-danger { background: var(--p1-color); color: #fff; }
+
+        .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: rgba(94, 82, 94, 0.9); color: #fff; padding: 12px 24px; border-radius: 40px; font-size: 13px; z-index: 3000; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .toast.show { top: 50px; opacity: 1; }
+
+        /* 待办中心 */
+        .pending-drawer { position: fixed; top: 0; right: 0; width: 450px; height: 100%; background: #fff; box-shadow: -10px 0 40px rgba(133, 111, 134, 0.1); z-index: 1500; transform: translateX(100%); transition: 0.4s; display: flex; flex-direction: column; }
+        .pending-drawer.open { transform: translateX(0); }
+        .pending-header { padding: 30px; border-bottom: 1px solid #f0edf0; background: #fdfafc; display: flex; justify-content: space-between; align-items: center; }
+        .pending-body { flex: 1; overflow-y: auto; padding: 25px; }
+        .pending-card { background: #fff; border: 1px solid #f9f6f9; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid transparent; display: flex; justify-content: space-between; align-items: center; }
+        .pending-card.urgent { border-left-color: var(--p1-color); background: #fffcfc; }
+        .pending-card.normal { border-left-color: var(--accent-color); }
+
+        /* ============================
+           V9.0 移动端适配补丁 (Responsive)
+           ============================ */
+        @media screen and (max-width: 768px) {
+            body { height: auto; overflow-y: auto; padding: 10px; background: #fcfafa; }
+            
+            .container {
+                display: flex;
+                flex-direction: column-reverse; /* 手机上侧边栏在底部 */
+                gap: 20px;
+                height: auto;
+            }
+
+            .panel { height: auto; min-height: 500px; overflow: visible; }
+            .sidebar { padding-bottom: 50px; } /* 给底部留点空间 */
+
+            /* 弹窗全屏化 */
+            .day-modal-window, 
+            .goal-modal-window {
+                width: 95% !important; height: 90vh !important;
+                flex-direction: column;
+                position: fixed; top: 5vh;
+            }
+
+            /* 弹窗内部布局 */
+            .modal-sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); padding: 15px; flex-shrink: 0; max-height: 150px; }
+            .goal-content-grid { grid-template-columns: 1fr; overflow-y: auto; }
+            .goal-task-list-area { height: 50%; border-right: none; border-bottom: 1px solid #f0edf0; }
+            .goal-sidebar-area { height: 50%; }
+
+            /* 输入框适配 */
+            .input-wrapper-v8 { width: 100%; }
+            .input-main-row { flex-wrap: wrap; }
+            .main-input { min-width: 150px; }
+
+            /* 待办抽屉全屏 */
+            .pending-drawer { width: 100%; }
+            
+            /* 日历格子调整 */
+            .calendar-grid { gap: 8px; }
+            .day-cell { min-height: 90px; padding: 8px; }
+            .day-num { font-size: 14px; margin-bottom: 4px; }
+            .task-dot { font-size: 10px; padding: 2px 4px; }
+
+            /* 字体放大 */
+            .curr-month { font-size: 32px; }
+            .week-btn { width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="dataModalOverlay">
+        <div class="custom-dialog" style="width: 90%; max-width: 500px; display:block;">
+            <div class="dialog-title" style="display:flex; justify-content:space-between;">
+                <span>💾 数据安全中心</span>
+                <i class="fas fa-times" style="cursor:pointer; color:#bab0ba;" onclick="document.getElementById('dataModalOverlay').classList.remove('active')"></i>
+            </div>
+            
+            <div style="margin-bottom: 15px; font-size: 13px; color: #5e525e; background:#f9f6f9; padding:12px; border-radius:8px; line-height:1.6;">
+                <p><strong>📤 备份：</strong>点击“复制”，将数据粘贴到微信收藏或备忘录。</p>
+                <p><strong>📥 恢复：</strong>将备份数据粘贴到下方框内，点击“导入”。</p>
+            </div>
+
+            <textarea id="dataTextarea" class="dialog-input" rows="8" style="resize:none; height:150px; font-family:monospace; font-size:12px; color:#555;" placeholder="在此处粘贴备份数据..."></textarea>
+            
+            <div class="dialog-btns" style="margin-top:15px;">
+                <button class="dialog-btn btn-confirm" onclick="exportData()" style="width:100px;">📋 复制备份</button>
+                <button class="dialog-btn btn-danger" onclick="importData()" style="background:var(--p1-color); width:100px;">📥 导入恢复</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-dialog-overlay" id="customDialog">
+        <div class="custom-dialog">
+            <div class="dialog-title" id="dialogTitle">标题</div>
+            <input type="text" class="dialog-input" id="dialogInput">
+            <div class="dialog-btns">
+                <button class="dialog-btn btn-cancel" onclick="closeCustomDialog()">取消</button>
+                <button class="dialog-btn btn-confirm" id="dialogConfirmBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMsg">消息提示</div>
+
+    <div class="pending-drawer" id="pendingDrawer">
+        <div class="pending-header">
+            <div>
+                <h2 style="color:var(--primary-color); margin:0; font-size:20px; display:flex; align-items:center; gap:12px;">
+                    <i class="fas fa-box-archive" style="font-size:18px; opacity:0.8; color:var(--accent-color);"></i> 待办中心
+                </h2>
+                <div style="font-size:12px; color:#9e949e; margin-top:5px; margin-left:34px;">Backlog Collection</div>
+            </div>
+            <i class="fas fa-times close-icon" style="font-size:18px; cursor:pointer;" onclick="togglePendingDrawer()"></i>
+        </div>
+        <div style="padding:20px 25px; border-bottom:1px solid #f0edf0; background:#fff; display:flex; gap:12px;">
+            <input type="text" id="inboxInput" class="main-input" style="background:#f9f6f9; padding:0 10px; border-radius:6px;" placeholder="添加待办事项..." onkeypress="if(event.key==='Enter') addInboxTask()">
+            <button class="add-btn-dashed" style="width:auto; border:none; background:var(--primary-color); color:#fff;" onclick="addInboxTask()">添加</button>
+        </div>
+        <div class="pending-body">
+            <div id="pendingUrgentList"></div>
+            <div id="pendingNormalList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="guideOverlay">
+        <div class="goal-modal-window" style="height:auto; max-height:85vh; width: 600px;">
+            <div class="modal-header">
+                <div class="modal-title">Life OS V9.0 使用手册</div>
+                <i class="fas fa-times close-icon" style="cursor:pointer;" onclick="document.getElementById('guideOverlay').classList.remove('active')"></i>
+            </div>
+            <div style="padding:30px; overflow-y:auto;">
+                <div style="background:#fcfafa; padding:20px; border-radius:12px; margin-bottom:15px; color:#5e525e;">
+                    <h3 style="margin-bottom:15px; color:var(--primary-color);">✨ V9.0 移动版特性</h3>
+                    <ul style="padding-left:20px; line-height:1.8; font-size:14px;">
+                        <li><strong>手机适配：</strong> 上下布局，单手日历，完美兼容微信浮窗。</li>
+                        <li><strong>数据安全：</strong> 左侧栏底部增加了备份功能，请定期备份！</li>
+                        <li><strong>莫兰迪·紫韵：</strong> 保持原版沉稳优雅的配色。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <aside class="panel sidebar">
+            <div class="sidebar-header">
+                <div class="app-title" id="appTitle" contenteditable="true">Life OS V9.0</div>
+                <div class="user-motto" id="userMotto" contenteditable="true">Think Big, Start Small.</div>
+            </div>
+            <div class="category-list" id="categoryContainer"></div>
+            <div style="padding:25px; border-top:1px solid rgba(133, 111, 134, 0.05);">
+                <button class="add-btn-dashed" onclick="promptCategory()">+ 新增分区</button>
+                <button class="add-btn-dashed" onclick="openDataModal()" style="margin-top:10px; border-color:rgba(133, 111, 134, 0.2); color:var(--primary-color);">
+                    <i class="fas fa-database"></i> 数据备份 / 恢复
+                </button>
+            </div>
+        </aside>
+
+        <main class="panel" style="border:none; background:transparent; box-shadow:none;">
+            <div class="main-header">
+                <div class="calendar-nav">
+                    <div>
+                        <span class="curr-month" id="displayMonth">12</span>
+                        <span class="curr-year" id="displayYear">2025</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-chevron-left" style="cursor:pointer; color:#bab0ba; margin-right:15px; transition:0.2s;" onclick="changeMonth(-1)"></i>
+                        <i class="fas fa-chevron-right" style="cursor:pointer; color:#bab0ba; transition:0.2s;" onclick="changeMonth(1)"></i>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="icon-btn" onclick="document.getElementById('guideOverlay').classList.add('active')" title="说明书"><i class="fas fa-book-open"></i></div>
+                    <div class="icon-btn" onclick="togglePendingDrawer()" title="待办中心">
+                        <i class="fas fa-inbox"></i>
+                        <div class="badge" id="pendingCount">0</div>
+                    </div>
+                    <div class="icon-btn" onclick="scrollToToday()" title="回到今天"><i class="fas fa-calendar-day"></i></div>
+                </div>
+            </div>
+            <div class="calendar-body">
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="dayModalOverlay">
+        <div class="day-modal-window">
+            <div class="modal-sidebar" id="dayModalSidebar"></div>
+            <div style="flex:1; display:flex; flex-direction:column; padding:30px;">
+                <div class="modal-header" style="padding:0 0 20px 0; border:none;">
+                    <div class="modal-title" id="dayModalTitle" style="font-size:24px;">Date</div>
+                    <i class="fas fa-times close-icon" style="font-size:20px; cursor:pointer;" onclick="closeDayModal()"></i>
+                </div>
+                <div class="auto-zone-list" id="dayTaskList"></div>
+                
+                <div class="input-wrapper-v8">
+                    <div class="input-top-row">
+                        <div class="link-status" id="linkStatusText" style="font-size:12px; color:#bab0ba; display:flex; gap:6px; align-items:center;">
+                            <i class="fas fa-unlink"></i> 未关联目标
+                        </div>
+                        <select class="priority-select" id="dayPrioritySelect">
+                            <option value="0">默认优先级 (P0)</option>
+                            <option value="1">P1 · 高优</option>
+                            <option value="2">P2 · 中优</option>
+                            <option value="3">P3 · 低优</option>
+                        </select>
+                    </div>
+                    <div class="input-main-row">
+                        <div class="tool-btn" id="ddlToggleBtn" onclick="toggleDDL()" title="设置截止时间"><i class="far fa-clock"></i></div>
+                        <input type="datetime-local" id="dayTaskDDL">
+                        <div class="tool-btn" id="inboxToggleBtn" onclick="toggleInbox()" title="放入待办箱"><i class="fas fa-inbox"></i></div>
+                        <input type="text" class="main-input" id="dayTaskInput" placeholder="输入任务..." onkeypress="handleDayEnter(event)">
+                        <button class="send-btn" onclick="addDayTask()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+                
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid #f9f6f9;">
+                    <textarea id="dayMemo" style="width:100%; border:1px solid #f0edf0; border-radius:10px; padding:15px; resize:none; background:#fdfafc; font-size:13px; color:#5e525e;" rows="3" placeholder="✨ 每日感悟 / 随心记..." onblur="saveMemo()"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="goalModalOverlay">
+        <div class="goal-modal-window">
+            <div class="modal-header">
+                <div class="modal-title" id="goalModalTitle">目标详情</div>
+                <i class="fas fa-times close-icon" style="font-size:20px; cursor:pointer;" onclick="closeGoalModal()"></i>
+            </div>
+            <div class="goal-content-grid">
+                <div class="goal-task-list-area">
+                    <h3 style="font-size:14px; margin-bottom:20px; color:#9e949e; font-weight:600;">关联任务概览</h3>
+                    <div id="goalTaskList"></div>
+                </div>
+                
+                <div class="goal-sidebar-area">
+                    <div style="background:#fff; padding:20px; border-radius:12px; border:1px solid #f0edf0; box-shadow:0 5px 15px rgba(133, 111, 134, 0.05);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span style="font-size:12px; color:#9e949e;">完成进度</span>
+                            <span style="font-size:14px; font-weight:700; color:var(--accent-color);" id="statPercent">0%</span>
+                        </div>
+                        <div style="height:6px; background:#f0edf0; border-radius:3px; overflow:hidden;">
+                            <div id="statBar" style="height:100%; background:var(--accent-color); width:0%; transition:0.3s; border-radius:3px;"></div>
+                        </div>
+                        <div style="margin-top:10px; font-size:12px; color:#bab0ba; display:flex; justify-content:space-between;">
+                            <span>已完成: <b id="statDone" style="color:#5e525e">0</b></span>
+                            <span>总计: <b id="statTotal" style="color:#5e525e">0</b></span>
+                        </div>
+                    </div>
+
+                    <div class="batch-card">
+                        <div style="font-weight:700; color:var(--primary-color); margin-bottom:15px;">批量生成器</div>
+                        <div class="batch-tabs">
+                            <div class="batch-tab active" id="tabPeriodic" onclick="switchBatchTab('periodic')">周期循环</div>
+                            <div class="batch-tab" id="tabFree" onclick="switchBatchTab('free')">自由点选</div>
+                        </div>
+
+                        <div style="margin-bottom:15px;">
+                            <label style="display:block; font-size:12px; color:#9e949e; margin-bottom:8px;">任务名称</label>
+                            <input type="text" style="width:100%; padding:10px; border:1px solid #f0edf0; border-radius:8px; font-size:13px;" id="batchTaskName" placeholder="例如: 练胸">
+                        </div>
+                        
+                        <div style="margin-bottom:15px;">
+                            <label style="display:block; font-size:12px; color:#9e949e; margin-bottom:8px;">重要性 & 选项</label>
+                            <div style="display:flex; gap:10px;">
+                                <select style="flex:1; padding:10px; border:1px solid #f0edf0; border-radius:8px; font-size:13px;" id="batchPriority">
+                                    <option value="0">无 (P0)</option>
+                                    <option value="1">高 (P1)</option>
+                                    <option value="2">中 (P2)</option>
+                                    <option value="3">低 (P3)</option>
+                                </select>
+                                <label style="font-size:12px; display:flex; align-items:center; gap:5px; white-space:nowrap; color:#5e525e;">
+                                    <input type="checkbox" id="batchInboxCheck"> 待办
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="modePeriodic">
+                            <div style="margin-bottom:15px;">
+                                <label style="display:block; font-size:12px; color:#9e949e; margin-bottom:8px;">选择星期</label>
+                                <div class="week-selector">
+                                    <div class="week-btn" onclick="toggleWeek(this, 1)">一</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 2)">二</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 3)">三</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 4)">四</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 5)">五</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 6)">六</div>
+                                    <div class="week-btn" onclick="toggleWeek(this, 0)">日</div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom:15px;">
+                                <label style="display:block; font-size:12px; color:#9e949e; margin-bottom:8px;">日期范围</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="date" id="batchStartDate" style="flex:1; padding:8px; border:1px solid #f0edf0; border-radius:8px;">
+                                    <input type="date" id="batchEndDate" style="flex:1; padding:8px; border:1px solid #f0edf0; border-radius:8px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="modeFree" style="display:none;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:15px; color:var(--primary-color); font-size:13px; font-weight:700;">
+                                <i class="fas fa-chevron-left" onclick="changeMiniMonth(-1)" style="cursor:pointer;"></i>
+                                <span id="miniCalTitle">2025-12</span>
+                                <i class="fas fa-chevron-right" onclick="changeMiniMonth(1)" style="cursor:pointer;"></i>
+                            </div>
+                            <div class="calendar-grid" id="miniCalGrid" style="grid-template-columns: repeat(7, 1fr); gap:6px;"></div>
+                            <div style="font-size:11px; color:#9e949e; margin-top:8px; text-align:right;">已选: <span id="selectedCount" style="color:var(--accent-color); font-weight:bold;">0</span> 天</div>
+                        </div>
+
+                        <button class="add-btn-dashed" style="width:100%; background:var(--primary-color); color:#fff; border:none; margin-top:15px;" onclick="runBatchGenerate()">立即生成</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_KEY = 'life_os_v9_0_db';
+        let store = {
+            categories: [{id: 1, name: '工作计划'}, {id: 2, name: '个人提升'}, {id: 3, name: '健康管理'}],
+            goals: [], tasks: [], config: { title: 'Life OS V9.0', motto: 'Think Big, Start Small.' }
+        };
+        let viewYear = new Date().getFullYear(), viewMonth = new Date().getMonth();
+        let selectedDate = null, activeGoalId = null, currentLinkGoalId = null, isDDLEnabled = false, isInboxEnabled = false;
+        
+        let batchMode = 'periodic'; 
+        let batchSelectedDays = []; 
+        let batchFreeDates = []; 
+        let miniCalYear = viewYear, miniCalMonth = viewMonth;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData(); autoRollover(); refreshUI();
+            document.getElementById('appTitle').addEventListener('blur', (e) => { store.config.title = e.target.innerText; saveData(); });
+            document.getElementById('userMotto').addEventListener('blur', (e) => { store.config.motto = e.target.innerText; saveData(); });
+            ['dayModalOverlay', 'goalModalOverlay', 'guideOverlay'].forEach(id => {
+                document.getElementById(id).addEventListener('mousedown', (e) => { if(e.target.id === id) document.getElementById(id).classList.remove('active'); });
+            });
+        });
+
+        function loadData() {
+            const raw = localStorage.getItem(DB_KEY);
+            if(raw) {
+                try {
+                    const data = JSON.parse(raw);
+                    if(data.categories) store.categories = data.categories;
+                    if(data.goals) store.goals = data.goals;
+                    if(data.tasks) store.tasks = data.tasks;
+                    if(data.config) store.config = data.config;
+                } catch(e) { console.error("Data load failed", e); }
+            }
+            document.getElementById('appTitle').innerText = store.config.title || "Life OS";
+            document.getElementById('userMotto').innerText = store.config.motto || "Thinking...";
+        }
+        function saveData() { localStorage.setItem(DB_KEY, JSON.stringify(store)); refreshUI(); }
+        function refreshUI() { renderSidebar(); renderCalendar(); updatePendingCount(); }
+
+        function autoRollover() {
+            const today = new Date().toISOString().split('T')[0];
+            let count = 0;
+            store.tasks.forEach(t => { if (!t.done && !t.isMemo && t.date < today) { t.date = today; count++; } });
+            if(count > 0) { saveData(); showToast(`已自动顺延 ${count} 个未完成任务`); }
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toastMsg');
+            t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ================= 自定义弹窗 =================
+        function showCustomPrompt(title, placeholder, callback) {
+            document.getElementById('dialogTitle').innerText = title;
+            const input = document.getElementById('dialogInput'); input.style.display = 'block'; input.value = ''; input.placeholder = placeholder; input.focus();
+            const btn = document.getElementById('dialogConfirmBtn');
+            btn.className = 'dialog-btn btn-confirm'; btn.innerText = '确定';
+            btn.onclick = () => { if(input.value.trim()) { closeCustomDialog(); callback(input.value.trim()); } };
+            document.getElementById('customDialog').style.display = 'flex';
+        }
+        function showCustomConfirm(title, callback) {
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogInput').style.display = 'none';
+            const btn = document.getElementById('dialogConfirmBtn'); btn.className = 'dialog-btn btn-danger'; btn.innerText = '删除';
+            btn.onclick = () => { closeCustomDialog(); callback(); };
+            document.getElementById('customDialog').style.display = 'flex';
+        }
+        function closeCustomDialog() { document.getElementById('customDialog').style.display = 'none'; }
+
+        // ================= 侧边栏 =================
+        function renderSidebar() {
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = '';
+            store.categories.forEach(cat => {
+                const catGoals = store.goals.filter(g => g.catId === cat.id);
+                let goalsHtml = '';
+                catGoals.forEach(g => {
+                    const stats = getGoalStats(g.id);
+                    goalsHtml += `<div class="goal-card" onclick="openGoalModal(${g.id})"><div class="title"><span>${g.title}</span><div class="goal-delete-btn" onclick="event.stopPropagation(); deleteGoal(${g.id})"><i class="fas fa-trash"></i></div></div><div class="progress-bg"><div class="progress-fill" style="width:${stats.percent}%"></div></div></div>`;
+                });
+                const block = document.createElement('div'); block.className = 'category-block';
+                block.innerHTML = `<div class="category-header"><span>${cat.name}</span><span class="cat-actions"><i class="fas fa-plus" onclick="promptGoal(${cat.id})"></i><i class="fas fa-trash" onclick="deleteCategory(${cat.id})"></i></span></div><div>${goalsHtml}</div>`;
+                container.appendChild(block);
+            });
+        }
+        function getGoalStats(gid) { const ts = store.tasks.filter(t => t.linkGoalId === gid); const done = ts.filter(t => t.done).length; return { total: ts.length, done, percent: ts.length ? (done/ts.length)*100 : 0 }; }
+        function promptCategory() { showCustomPrompt("新建分区", "输入名称", (val) => { store.categories.push({id:Date.now(), name:val}); saveData(); }); }
+        function deleteCategory(id) { showCustomConfirm("确定删除分区？", () => { store.categories = store.categories.filter(c=>c.id!==id); store.goals=store.goals.filter(g=>g.catId!==id); saveData(); }); }
+        function promptGoal(cid) { showCustomPrompt("新建目标", "输入名称", (val) => { store.goals.push({id:Date.now(), catId:cid, title:val}); saveData(); }); }
+        function deleteGoal(id) { showCustomConfirm("删除目标及关联任务？", () => { store.goals = store.goals.filter(g => g.id !== id); store.tasks = store.tasks.filter(t => t.linkGoalId !== id); saveData(); }); }
+
+        // ================= 日历 =================
+        function renderCalendar() {
+            document.getElementById('displayMonth').innerText = viewMonth + 1;
+            document.getElementById('displayYear').innerText = viewYear;
+            const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const todayStr = new Date().toISOString().split('T')[0];
+            for(let i=0; i<firstDay; i++) grid.appendChild(document.createElement('div'));
+            for(let d=1; d<=daysInMonth; d++) {
+                const dateStr = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const dayTasks = store.tasks.filter(t => t.date === dateStr && !t.isMemo);
+                let html = '';
+                dayTasks.slice(0,3).forEach(t => {
+                    let dotHtml = t.priority > 0 ? `<div class="dot-priority p${t.priority}"></div>` : `<div class="dot-priority p0" style="background:#ddd;"></div>`;
+                    html += `<div class="task-dot ${t.done?'done':''}">${dotHtml}${t.text}</div>`;
+                });
+                if(dayTasks.length>3) html += `<div style="font-size:10px; color:#bab0ba; text-align:center;">...</div>`;
+                const cell = document.createElement('div'); cell.className = `day-cell ${dateStr===todayStr?'today':''}`; cell.innerHTML = `<div class="day-num">${d}</div><div style="flex:1">${html}</div>`;
+                cell.onclick = () => openDayModal(dateStr); grid.appendChild(cell);
+            }
+        }
+        function changeMonth(d) { viewMonth+=d; if(viewMonth>11){viewMonth=0;viewYear++} if(viewMonth<0){viewMonth=11;viewYear--} refreshUI(); }
+        function scrollToToday() { viewYear = new Date().getFullYear(); viewMonth = new Date().getMonth(); refreshUI(); }
+
+        // ================= 每日弹窗 =================
+        function openDayModal(dateStr) {
+            selectedDate = dateStr;
+            document.getElementById('dayModalTitle').innerText = dateStr;
+            currentLinkGoalId = null; isDDLEnabled = false; isInboxEnabled = false;
+            updateDDLUI(); updateInboxUI(); updateLinkUI(null);
+            renderGoalSelectorSidebar(); renderDayTasks();
+            const memoTask = store.tasks.find(t => t.date === dateStr && t.isMemo);
+            document.getElementById('dayMemo').value = memoTask ? memoTask.text : '';
+            document.getElementById('dayModalOverlay').classList.add('active');
+        }
+        function renderGoalSelectorSidebar() {
+            const sb = document.getElementById('dayModalSidebar');
+            sb.innerHTML = '';
+            const hint = document.createElement('div'); hint.style.cssText = 'font-size:12px; color:#9e949e; margin-bottom:10px;'; hint.innerText = '点击目标以关联：'; sb.appendChild(hint);
+            store.categories.forEach(cat => {
+                const goals = store.goals.filter(g => g.catId === cat.id);
+                if(goals.length > 0) {
+                    const title = document.createElement('div'); title.style.cssText = 'font-weight:700; font-size:12px; margin-top:10px; color:#5e525e;'; title.innerText = cat.name; sb.appendChild(title);
+                    goals.forEach(g => {
+                        const div = document.createElement('div'); div.className = 'goal-selector'; div.id = `goal-sel-${g.id}`; div.innerText = g.title;
+                        div.onclick = () => selectLinkGoal(g.id, g.title); sb.appendChild(div);
+                    });
+                }
+            });
+            const cancelBtn = document.createElement('div');
+            cancelBtn.className = 'goal-selector'; cancelBtn.style.cssText = 'text-align:center; color:#9e949e; border-style:dashed; margin-top:15px;'; cancelBtn.innerText = '取消关联'; cancelBtn.onclick = () => selectLinkGoal(null, null); sb.appendChild(cancelBtn);
+        }
+        function selectLinkGoal(id, title) { currentLinkGoalId = id; updateLinkUI(title); }
+        function updateLinkUI(title) {
+            document.querySelectorAll('.goal-selector').forEach(el => el.classList.remove('selected'));
+            const statusText = document.getElementById('linkStatusText');
+            if(currentLinkGoalId) {
+                const el = document.getElementById(`goal-sel-${currentLinkGoalId}`);
+                if(el) el.classList.add('selected');
+                statusText.innerHTML = `<i class="fas fa-link" style="color:var(--accent-color)"></i> 已关联: ${title}`; 
+                statusText.style.color = 'var(--accent-color)'; statusText.style.fontWeight = 'bold';
+            } else {
+                statusText.innerHTML = `<i class="fas fa-unlink"></i> 未关联目标`;
+                statusText.style.color = '#bab0ba'; statusText.style.fontWeight = 'normal';
+            }
+        }
+        function toggleDDL() { isDDLEnabled = !isDDLEnabled; updateDDLUI(); }
+        function updateDDLUI() { const btn = document.getElementById('ddlToggleBtn'); const input = document.getElementById('dayTaskDDL'); if(isDDLEnabled) { btn.classList.add('active-red'); input.classList.add('show'); } else { btn.classList.remove('active-red'); input.classList.remove('show'); input.value = ''; } }
+        function toggleInbox() { isInboxEnabled = !isInboxEnabled; updateInboxUI(); }
+        function updateInboxUI() { const btn = document.getElementById('inboxToggleBtn'); if(isInboxEnabled) btn.classList.add('active-purple'); else btn.classList.remove('active-purple'); }
+
+        function renderDayTasks() {
+            const list = document.getElementById('dayTaskList');
+            list.innerHTML = '';
+            let tasks = store.tasks.filter(t => t.date === selectedDate && !t.isMemo);
+            if(tasks.length === 0) list.innerHTML = '<div style="text-align:center; color:#bab0ba; margin-top:30px;">暂无任务</div>';
+            const groups = {}, misc = [];
+            tasks.forEach(t => {
+                if(t.linkGoalId) { const g = store.goals.find(x => x.id === t.linkGoalId); if(g) { if(!groups[g.catId]) groups[g.catId] = []; groups[g.catId].push(t); } else misc.push(t); } else misc.push(t);
+            });
+            store.categories.forEach(cat => { if(groups[cat.id]) { list.innerHTML += `<div class="zone-header"><i class="fas fa-folder-open"></i> ${cat.name}</div>`; groups[cat.id].forEach(t => list.innerHTML += createDayTaskHTML(t)); } });
+            if(misc.length > 0) { list.innerHTML += `<div class="zone-header" style="background:#f0edf0; color:#9e949e;">杂项</div>`; misc.forEach(t => list.innerHTML += createDayTaskHTML(t)); }
+        }
+        function createDayTaskHTML(t) {
+            let meta = [];
+            if(t.priority > 0) meta.push(`<span style="color:var(--p${t.priority}-color)">P${t.priority}</span>`);
+            if(t.ddl) { const d = new Date(t.ddl); meta.push(`<span class="ddl-alert"><i class="far fa-clock"></i> ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</span>`); }
+            if(t.inInbox) meta.push(`<i class="fas fa-inbox" style="color:var(--primary-color)"></i>`);
+            return `<div class="task-row ${t.done?'done':''}"><div class="check-circle ${t.done?'checked':''}" onclick="toggleTask(${t.id})"></div><div style="flex:1;"><div class="task-text">${t.text}</div><div class="task-meta">${meta.join(' ')}</div></div><i class="fas fa-trash" style="color:#f0edf0; cursor:pointer;" onclick="deleteTask(${t.id})"></i></div>`;
+        }
+        function addDayTask() {
+            const text = document.getElementById('dayTaskInput').value.trim();
+            const ddlVal = document.getElementById('dayTaskDDL').value; const prio = document.getElementById('dayPrioritySelect').value;
+            if(!text) return;
+            store.tasks.push({ id: Date.now(), date: selectedDate, text: text, done: false, priority: parseInt(prio), ddl: isDDLEnabled ? ddlVal : null, linkGoalId: currentLinkGoalId, inInbox: isInboxEnabled });
+            document.getElementById('dayTaskInput').value = ''; renderDayTasks();
+        }
+        function toggleTask(id) { const t=store.tasks.find(x=>x.id===id); if(t){t.done=!t.done; renderDayTasks();} }
+        function deleteTask(id) { store.tasks=store.tasks.filter(x=>x.id!==id); renderDayTasks(); updatePendingCount(); }
+        function saveMemo() { store.tasks = store.tasks.filter(t => !(t.date === selectedDate && t.isMemo)); const val = document.getElementById('dayMemo').value; if(val.trim()) store.tasks.push({ id:Date.now(), date:selectedDate, text:val, isMemo:true, done:false, priority:0 }); saveData(); }
+        function closeDayModal() { saveMemo(); document.getElementById('dayModalOverlay').classList.remove('active'); saveData(); }
+        function handleDayEnter(e) { if(e.key==='Enter') addDayTask(); }
+
+        // ================= 目标弹窗 & 批量生成器 =================
+        function openGoalModal(gid) {
+            activeGoalId = gid;
+            const g = store.goals.find(x => x.id === gid); document.getElementById('goalModalTitle').innerText = g.title;
+            renderGoalStats(gid); renderGoalTaskList(gid);
+            const today = new Date();
+            document.getElementById('batchStartDate').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-01`; document.getElementById('batchEndDate').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-28`;
+            miniCalYear = today.getFullYear(); miniCalMonth = today.getMonth(); renderMiniCalendar();
+            document.getElementById('goalModalOverlay').classList.add('active');
+        }
+        function closeGoalModal() { document.getElementById('goalModalOverlay').classList.remove('active'); saveData(); }
+        function renderGoalStats(gid) { const s = getGoalStats(gid); document.getElementById('statTotal').innerText = s.total; document.getElementById('statDone').innerText = s.done; document.getElementById('statPercent').innerText = Math.round(s.percent) + '%'; document.getElementById('statBar').style.width = s.percent + '%'; }
+        
+        function renderGoalTaskList(gid) {
+            const list = document.getElementById('goalTaskList');
+            list.innerHTML = '';
+            const tasks = store.tasks.filter(t => t.linkGoalId === gid).sort((a,b) => new Date(a.date)-new Date(b.date));
+            tasks.forEach(t => { list.innerHTML += `<div style="padding:10px; border-bottom:1px solid #f9f6f9; display:flex; justify-content:space-between; font-size:13px;"><span style="color:${t.done?'#ccc':'#5e525e'};text-decoration:${t.done?'line-through':'none'}">[${t.date}] ${t.text}</span><i class="fas fa-trash" style="cursor:pointer; color:#f0edf0;" onclick="deleteTaskFromGoal(${t.id})"></i></div>`; });
+        }
+        function deleteTaskFromGoal(tid) { store.tasks = store.tasks.filter(t=>t.id!==tid); renderGoalTaskList(activeGoalId); renderGoalStats(activeGoalId); saveData(); }
+
+        function switchBatchTab(mode) {
+            batchMode = mode;
+            document.querySelectorAll('.batch-tab').forEach(el => el.classList.remove('active'));
+            if(mode === 'periodic') {
+                document.getElementById('tabPeriodic').classList.add('active'); document.getElementById('modePeriodic').style.display = 'block'; document.getElementById('modeFree').style.display = 'none';
+            } else {
+                document.getElementById('tabFree').classList.add('active'); document.getElementById('modePeriodic').style.display = 'none'; document.getElementById('modeFree').style.display = 'block';
+            }
+        }
+        function toggleWeek(btn, day) { btn.classList.toggle('active'); if(btn.classList.contains('active')) batchSelectedDays.push(day); else batchSelectedDays = batchSelectedDays.filter(d => d !== day); }
+
+        function renderMiniCalendar() {
+            document.getElementById('miniCalTitle').innerText = `${miniCalYear}-${String(miniCalMonth+1).padStart(2,'0')}`;
+            const grid = document.getElementById('miniCalGrid'); grid.innerHTML = '';
+            const daysInMonth = new Date(miniCalYear, miniCalMonth+1, 0).getDate();
+            const firstDay = new Date(miniCalYear, miniCalMonth, 1).getDay();
+            for(let i=0; i<firstDay; i++) { const d = document.createElement('div'); d.className='mini-day empty'; grid.appendChild(d); }
+            for(let d=1; d<=daysInMonth; d++) {
+                const dateStr = `${miniCalYear}-${String(miniCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const div = document.createElement('div'); div.className = 'week-btn'; div.style.borderRadius='6px'; div.innerText = d;
+                if(batchFreeDates.includes(dateStr)) { div.classList.add('active'); div.style.color='#fff'; }
+                div.onclick = () => { if(batchFreeDates.includes(dateStr)) batchFreeDates = batchFreeDates.filter(x=>x!==dateStr); else batchFreeDates.push(dateStr); document.getElementById('selectedCount').innerText = batchFreeDates.length; renderMiniCalendar(); };
+                grid.appendChild(div);
+            }
+        }
+        function changeMiniMonth(d) { miniCalMonth+=d; if(miniCalMonth>11){miniCalMonth=0;miniCalYear++} if(miniCalMonth<0){miniCalMonth=11;miniCalYear--} renderMiniCalendar(); }
+
+        function runBatchGenerate() {
+            const name = document.getElementById('batchTaskName').value.trim(); const prio = document.getElementById('batchPriority').value; const inbox = document.getElementById('batchInboxCheck').checked; let targetDates = [];
+            if(!name) { showToast("请输入任务名称"); return; }
+            if(batchMode === 'periodic') {
+                const start = document.getElementById('batchStartDate').value; const end = document.getElementById('batchEndDate').value;
+                if(!start || !end || batchSelectedDays.length===0) { showToast("请补全周期设置"); return; }
+                let curr = new Date(start); const last = new Date(end);
+                while(curr <= last) { if(batchSelectedDays.includes(curr.getDay())) targetDates.push(curr.toISOString().split('T')[0]); curr.setDate(curr.getDate()+1); }
+            } else {
+                if(batchFreeDates.length===0) { showToast("请点击日历选择日期"); return; } targetDates = [...batchFreeDates];
+            }
+            targetDates.forEach((date, i) => { store.tasks.push({ id: Date.now() + i, date: date, text: name, done: false, priority: parseInt(prio), linkGoalId: activeGoalId, inInbox: inbox, ddl: null }); });
+            showToast(`成功生成 ${targetDates.length} 个任务`); document.getElementById('batchTaskName').value = ''; batchFreeDates = []; batchSelectedDays = []; document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active')); document.getElementById('selectedCount').innerText = '0'; renderMiniCalendar(); renderGoalTaskList(activeGoalId); renderGoalStats(activeGoalId);
+        }
+
+        // ================= 待办中心 =================
+        function updatePendingCount() { const c = store.tasks.filter(t => !t.done && t.inInbox).length; document.getElementById('pendingCount').innerText = c; }
+        function togglePendingDrawer() { const d = document.getElementById('pendingDrawer'); d.classList.toggle('open'); if(d.classList.contains('open')) renderPendingLists(); }
+        function renderPendingLists() {
+            const uList = document.getElementById('pendingUrgentList'), nList = document.getElementById('pendingNormalList'); uList.innerHTML = ''; nList.innerHTML = '';
+            const p = store.tasks.filter(t => !t.done && t.inInbox); const urgent = [], normal = []; const now = new Date();
+            p.forEach(t => { if(t.ddl && (new Date(t.ddl)-now)<86400000) urgent.push(t); else normal.push(t); });
+            if(urgent.length) uList.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--p1-color);margin:15px 0 8px 0;display:flex;align-items:center;gap:6px;"><i class="fas fa-circle-exclamation"></i> 优先处理</div>` + urgent.map(t=>renderPCard(t,'urgent')).join('');
+            if(normal.length) nList.innerHTML = `<div style="font-size:12px;font-weight:700;color:#9e949e;margin:15px 0 8px 0;display:flex;align-items:center;gap:6px;"><i class="fas fa-layer-group"></i> 常规待办</div>` + normal.map(t=>renderPCard(t,'normal')).join('');
+            if(!urgent.length && !normal.length) uList.innerHTML = '<div style="text-align:center; margin-top:50px; color:#bab0ba; font-size:13px;">暂无待办</div>';
+        }
+        function renderPCard(t, type) { return `<div class="pending-card ${type}"><div style="font-weight:600; font-size:14px; color:#5e525e;">${t.text}</div><div style="font-size:12px; color:#9e949e; margin-top:4px;">${t.date}</div><div style="display:flex;gap:10px;"><i class="fas fa-check" style="cursor:pointer;color:var(--success-color);" onclick="completeInboxTask(${t.id})"></i><i class="fas fa-trash" style="cursor:pointer;color:var(--p1-color);opacity:0.6;" onclick="deleteInboxTask(${t.id})"></i></div></div>`; }
+        function addInboxTask() { const val = document.getElementById('inboxInput').value.trim(); if(!val) return; const today = new Date().toISOString().split('T')[0]; store.tasks.push({ id: Date.now(), date: today, text: val, done: false, priority: 0, inInbox: true }); document.getElementById('inboxInput').value = ''; saveData(); renderPendingLists(); }
+        function completeInboxTask(id) { const t=store.tasks.find(x=>x.id===id); if(t){t.done=true; saveData(); renderPendingLists();} }
+        function deleteInboxTask(id) { store.tasks=store.tasks.filter(x=>x.id!==id); saveData(); renderPendingLists(); }
+
+        // ================= 数据备份与恢复 (New) =================
+        function openDataModal() {
+            document.getElementById('dataModalOverlay').classList.add('active');
+            const currentData = JSON.stringify(store);
+            document.getElementById('dataTextarea').value = currentData;
+        }
+
+        function exportData() {
+            const textarea = document.getElementById('dataTextarea');
+            textarea.value = JSON.stringify(store);
+            textarea.select();
+            document.execCommand('copy'); 
+            showToast("✅ 数据已复制！请粘贴到备忘录保存");
+        }
+
+        function importData() {
+            const raw = document.getElementById('dataTextarea').value.trim();
+            if (!raw) { showToast("❌ 请先粘贴备份数据"); return; }
+            try {
+                const data = JSON.parse(raw);
+                if (data.config && data.tasks && Array.isArray(data.tasks)) {
+                    if (confirm("⚠️ 高能预警：\n\n导入将【覆盖并清空】当前所有数据！\n确定要继续吗？")) {
+                        localStorage.setItem(DB_KEY, JSON.stringify(data));
+                        showToast("✅ 恢复成功！即将刷新...");
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                } else { showToast("❌ 数据格式错误，无法识别"); }
+            } catch (e) { showToast("❌ 解析失败，请检查代码完整性"); }
+        }
+    </script>
+</body>
+</html>
